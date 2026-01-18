@@ -1,0 +1,65 @@
+<odoo>
+    <record id="view_product_rental_form" model="ir.ui.view">
+        <field name="name">product.template.rental.form</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='sale_ok']" position="before">
+                <field name="is_bike"/>
+                <label for="is_bike" string="Est un vélo de location"/>
+            </xpath>
+            <xpath expr="//group[@name='group_general']" position="inside">
+                <group>
+                    <field name="rent_price_day" invisible="not is_bike"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_bike_rental_form" model="ir.ui.view">
+        <field name="name">bike.rental.form</field>
+        <field name="model">bike.rental</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Confirmer" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_done" string="Retourner Vélo" type="object" invisible="state not in ['in_progress']"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="days_overdue &lt;= 0">
+                        <strong>Attention!</strong> Ce vélo est en retard de <field name="days_overdue"/> jour(s)
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="partner_id"/><field name="bike_id"/></group>
+                        <group><field name="start_date"/><field name="end_date"/></group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="total_price"/>
+                            <field name="late_fee_percentage" widget="percentage" invisible="state != 'draft'"/>
+                            <field name="late_fee" invisible="days_overdue &lt;= 0"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bike_rental_tree" model="ir.ui.view">
+        <field name="name">bike.rental.tree</field>
+        <field name="model">bike.rental</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="bike_id"/>
+                <field name="end_date"/>
+                <field name="days_overdue"/>
+                <field name="total_price"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+</odoo>
